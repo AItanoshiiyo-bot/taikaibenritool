@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ミニバス チームサポートツール</title>
+<style>
+  :root {
+    --orange: #1d4ed8;
+    --orange-dark: #1e3a8a;
+    --orange-light: #eff6ff;
+    --orange-border: #bfdbfe;
+    --navy: #0f2557;
+    --navy-dark: #09183a;
+    --bg: #eef2ff;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --green-border: #bbf7d0;
+    --line-green: #06c755;
+    --blue: #1d4ed8;
+    --blue-light: #eff6ff;
+    --blue-border: #bfdbfe;
+    --amber: #1e40af;
+    --amber-light: #f0f9ff;
+    --amber-border: #bae6fd;
+    --red: #dc2626;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 37, 87, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: 48px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 12px;
+  }
+
+  /* ヘッダー */
+  .app-header {
+    background: var(--navy);
+    color: #ffffff;
+    padding: 16px 0 0;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+  }
+
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .brand p {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+
+  /* 大会タイプ切り替え */
+  .type-switch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--navy-dark);
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+    width: 100%;
+    max-width: 330px;
+  }
+
+  .type-btn {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .type-btn.active {
+    background: var(--orange);
+    color: #ffffff;
+  }
+
+  /* 共通基本情報 */
+  .header-meta {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 560px) {
+    .header-meta {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .meta-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 3px;
+  }
+
+  .meta-field input {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #ffffff;
+    color: var(--navy);
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  .meta-field input:focus {
+    outline: 2px solid var(--orange);
+    border-color: var(--orange);
+  }
+
+  /* 上部3タブ */
+  .main-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .main-tab {
+    border: none;
+    background: #334155;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 12px 6px;
+    border-radius: 12px 12px 0 0;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+  }
+
+  .main-tab.active {
+    background: var(--bg);
+    color: var(--navy);
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* カード */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--bg);
+  }
+
+  /* アクションバー */
+  .share-bar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 500px) {
+    .share-bar {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .btn-line-copy {
+    border: none;
+    background: var(--line-green);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 12px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-print {
+    border: 2px solid var(--navy);
+    background: #ffffff;
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 800;
+    padding: 11px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* 買い出し・差し入れガイド */
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 660px) {
+    .guide-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .guide-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .guide-card.highlight {
+    background: var(--orange-light);
+    border-color: var(--orange-border);
+  }
+
+  .guide-card.muted {
+    background: #f1f5f9;
+    border-style: dashed;
+    opacity: 0.78;
+  }
+
+  .guide-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+
+  .guide-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  .guide-desc {
+    font-size: 12px;
+    color: #475569;
+  }
+
+  .guide-assignee {
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .guide-assignee input {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #ffffff;
+    color: var(--text);
+  }
+
+  /* バッジ */
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .badge-orange { background: var(--orange); color: #ffffff; }
+  .badge-gray { background: #cbd5e1; color: #334155; }
+  .badge-blue { background: var(--blue-light); color: var(--blue); border: 1px solid var(--blue-border); }
+  .badge-amber { background: var(--amber-light); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge-green { background: var(--green-light); color: var(--green); border: 1px solid var(--green-border); }
+  .badge-recruit { background: #dc2626; color: #ffffff; }
+  .badge-lock { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
+  .candidate-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+    align-items: center;
+  }
+
+  /* ステップリスト */
+  .step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    background: #ffffff;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .step-item.done {
+    background: var(--green-light);
+    border-color: var(--green-border);
+  }
+
+  .step-item.compact {
+    align-items: center;
+    padding: 10px 12px;
+  }
+
+  .step-item input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+    accent-color: var(--orange);
+    margin-top: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .step-item.compact input[type="checkbox"] {
+    margin-top: 0;
+  }
+
+  .step-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .step-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .step-item.compact .step-top {
+    margin-bottom: 0;
+  }
+
+  .step-num {
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--navy);
+    color: #ffffff;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .step-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  .step-item.done .step-title {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .step-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .step-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .assignee-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .assignee-inline input {
+    padding: 7px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    width: 155px;
+    font-family: inherit;
+  }
+
+  .btn-jump {
+    border: 1px solid var(--orange-border);
+    background: var(--orange-light);
+    color: var(--orange-dark);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* ワンポイント心得カード */
+  .tip-card {
+    margin-top: 14px;
+    background: var(--orange-light);
+    border: 2px solid var(--orange-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #9a3412;
+  }
+
+  /* サブタブ */
+  .sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .sub-tab {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 9px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .sub-tab.active {
+    background: var(--navy);
+    color: #ffffff;
+    border-color: var(--navy);
+  }
+
+  .info-banner {
+    background: var(--blue-light);
+    border: 1px solid var(--blue-border);
+    color: #1e40af;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .group-assignee-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: var(--orange-light);
+    border: 1px solid var(--orange-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  .group-assignee-bar label {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+
+  .group-assignee-bar input {
+    flex: 1;
+    min-width: 180px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #ffffff;
+    color: var(--text);
+  }
+
+  /* フォーム */
+  .field {
+    margin-bottom: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #ffffff;
+    color: var(--text);
+  }
+
+  .field textarea {
+    resize: vertical;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 560px) {
+    .grid-2,
+    .grid-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 集合グループ */
+  .meet-group {
+    border: 1px solid var(--blue-border);
+    background: var(--blue-light);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .meet-group.direct {
+    border-color: var(--amber-border);
+    background: var(--amber-light);
+    margin-bottom: 0;
+  }
+
+  .meet-group-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--blue);
+    margin-bottom: 8px;
+  }
+
+  .meet-group.direct .meet-group-title {
+    color: var(--amber);
+  }
+
+  /* スケジュール行 */
+  .schedule-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .sch-time {
+    width: 88px;
+    flex-shrink: 0;
+    padding: 9px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #ffffff;
+  }
+
+  .sch-text {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #ffffff;
+  }
+
+  .btn-del-icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: none;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-add-row {
+    border: 1px solid var(--blue-border);
+    background: var(--blue-light);
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 9px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* 汎用ボタン */
+  .btn-primary {
+    width: 100%;
+    border: none;
+    background: var(--orange);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-secondary {
+    width: 100%;
+    border: none;
+    background: var(--navy);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-blue {
+    width: 100%;
+    border: none;
+    background: var(--blue);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-amber {
+    width: 100%;
+    border: none;
+    background: var(--amber);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-del {
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: var(--red);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* 配車表サマリー・カード */
+  .car-summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .summary-box {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .summary-num {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--blue);
+  }
+
+  .summary-box.direct .summary-num {
+    color: var(--amber);
+  }
+
+  .summary-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .car-card {
+    border: 1px solid var(--blue-border);
+    background: var(--blue-light);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .car-card.direct {
+    border-color: var(--amber-border);
+    background: var(--amber-light);
+  }
+
+  .car-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .car-card-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--blue);
+  }
+
+  .car-card.direct .car-card-title {
+    color: var(--amber);
+  }
+
+  .empty-msg {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 12px 8px;
+  }
+
+  /* プレビューモーダル */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.62);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+
+  .modal-overlay.show {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 560px;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 90vh;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  .modal-close {
+    border: none;
+    background: var(--bg);
+    color: var(--navy);
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .modal-box textarea {
+    width: 100%;
+    min-height: 280px;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* トースト通知 */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--navy);
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.3);
+    z-index: 1200;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* 印刷・PDF保存 */
+  @media print {
+    body {
+      background: #ffffff;
+      padding-bottom: 0;
+      font-size: 11px;
+    }
+
+    .app-header {
+      background: #ffffff !important;
+      color: #000000 !important;
+      box-shadow: none;
+      border-bottom: 2px solid #000000;
+      padding: 8px 0;
+      margin-bottom: 10px;
+    }
+
+    .brand-icon,
+    .type-switch,
+    .main-tabs,
+    .share-bar,
+    .sub-tabs,
+    .btn-jump,
+    .btn-blue,
+    .btn-amber,
+    .btn-del,
+    .btn-del-icon,
+    .btn-add-row,
+    .btn-primary,
+    .btn-secondary,
+    .modal-overlay,
+    .toast {
+      display: none !important;
+    }
+
+    .brand p {
+      color: #333333;
+    }
+
+    .header-meta {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 8px;
+      margin-bottom: 6px;
+    }
+
+    .meta-field label {
+      color: #000000;
+    }
+
+    .meta-field input {
+      border: none;
+      border-bottom: 1px solid #94a3b8;
+      border-radius: 0;
+      padding: 2px 4px;
+    }
+
+    .card {
+      box-shadow: none;
+      border: 1px solid #cbd5e1;
+      padding: 10px;
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+    }
+
+    .step-item,
+    .car-card {
+      page-break-inside: avoid;
+      padding: 7px 9px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 共通ヘッダー -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">🏀</div>
+          <div>
+            <h1>ミニバス チームサポートツール</h1>
+            <p>遠征準備・進行 / LINE案内文 / 配車表</p>
+          </div>
+        </div>
+        <div class="type-switch" role="group" aria-label="大会タイプ切り替え">
+          <button type="button" class="type-btn" data-type="cup">通常カップ戦</button>
+          <button type="button" class="type-btn" data-type="kodama">児玉カップ</button>
+          <button type="button" class="type-btn" data-type="official">公式戦</button>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <div class="meta-field">
+          <label for="meta-name">大会名</label>
+          <input type="text" id="meta-name" data-meta="name" placeholder="例：春季大会・児玉カップ">
+        </div>
+        <div class="meta-field">
+          <label for="meta-venue">会場名</label>
+          <input type="text" id="meta-venue" data-meta="venue" placeholder="例：〇〇小学校体育館">
+        </div>
+        <div class="meta-field">
+          <label for="meta-date1">1日目の日付</label>
+          <input type="text" id="meta-date1" data-meta="date1" placeholder="例：5月3日（土）">
+        </div>
+        <div class="meta-field">
+          <label for="meta-date2">2日目の日付</label>
+          <input type="text" id="meta-date2" data-meta="date2" placeholder="例：5月4日（日）※なければ空欄">
+        </div>
+      </div>
+
+      <nav class="main-tabs" aria-label="メインタブ">
+        <button type="button" class="main-tab" data-tab="prep">📋 遠征準備・進行</button>
+        <button type="button" class="main-tab" data-tab="line">💬 LINE案内文</button>
+        <button type="button" class="main-tab" data-tab="car">🚗 配車表</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- タブ1: 遠征準備・進行 -->
+    <div id="panel-prep" class="tab-panel">
+      <div class="share-bar">
+        <button type="button" id="btn-share-duty" class="btn-line-copy">📋 LINE用にコピー</button>
+        <button type="button" class="btn-print js-print-btn">🖨️ PDFで保存 / 印刷</button>
+      </div>
+
+      <!-- 1. 買い出し・差し入れガイド -->
+      <section class="card">
+        <div class="card-title"><span>1. 買い出し・差し入れガイド</span></div>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <div>
+              <div class="guide-head">
+                <span class="guide-name">🍵 指導者用のお茶・お弁当</span>
+                <span class="badge badge-blue">毎回準備</span>
+              </div>
+              <p class="guide-desc">500mlペットボトル（無糖）×3本。お弁当（必要であれば・監督はお野菜が入っている軽めのものがより良い）。</p>
+            </div>
+            <div class="guide-assignee">
+              <span>担当：</span>
+              <input type="text" id="guide-assignee-drink" data-guide-assignee="drink" placeholder="名前を入力">
+            </div>
+          </div>
+
+          <div id="guide-tp-card" class="guide-card">
+            <div>
+              <div class="guide-head">
+                <span class="guide-name">🧻 開催校へのお土産</span>
+                <span id="guide-tp-badge" class="badge badge-blue">毎回準備</span>
+              </div>
+              <p id="guide-tp-desc" class="guide-desc">開催校へのお土産（トイレットペーパー２つ、ビニール袋で包む）</p>
+            </div>
+            <div class="guide-assignee">
+              <span>担当：</span>
+              <input type="text" id="guide-assignee-tp" data-guide-assignee="tp" placeholder="名前を入力">
+            </div>
+          </div>
+
+          <div id="guide-gift-card" class="guide-card highlight">
+            <div>
+              <div class="guide-head">
+                <span class="guide-name">🍬 差し入れ</span>
+                <span id="guide-gift-badge" class="badge badge-orange">通常カップ戦</span>
+              </div>
+              <p id="guide-gift-desc" class="guide-desc">学校でやるような練習試合は飴等大袋のお菓子／新座カップなどは1,000円程度の菓子折り（彩果の宝石など）</p>
+            </div>
+            <div class="guide-assignee">
+              <span>担当：</span>
+              <input type="text" id="guide-assignee-gift" data-guide-assignee="gift" placeholder="名前を入力">
+            </div>
+          </div>
+        </div>
+
+        <div id="kodama-extra-note" class="tip-card" style="display:none; margin-top:12px;">
+          📌 <strong>児玉カップ特有の補足</strong><br>
+          ・<strong>受付業務：</strong>依頼される場合があります。その際は3〜4人に朝少し早めに来てもらって受付を行います。<br>
+          ・<strong>鳥めしのお弁当：</strong>団員（子どもたち）の分を頼むのがデフォルトです。お弁当の発注・管理も行います。
+        </div>
+      </section>
+
+      <!-- 2. 大会前の流れ -->
+      <section class="card">
+        <div class="card-title"><span>2. 大会前の流れ（マニュアル）</span></div>
+        <div id="list-pre-flow" class="step-list"></div>
+      </section>
+
+      <!-- 3. 大会当日の流れ -->
+      <section class="card">
+        <div class="card-title"><span>3. 大会当日の流れ（タイムライン）</span></div>
+        <div id="list-day-flow" class="step-list"></div>
+        <div class="tip-card">
+          💡 初めての保護者さんへ（ワンポイント）<br>
+          子供たちへの声かけをぜひ積極的にお願いします。<br>
+          「次試合だよ！」「忘れ物ない？」「お着替えだよ」など、ちょっとした声かけがとても助かります。
+        </div>
+      </section>
+
+      <!-- 4. 持ち物チェックリスト -->
+      <section class="card">
+        <div class="card-title"><span>4. 持ち物チェックリスト</span></div>
+        <div class="sub-tabs" role="tablist">
+          <button type="button" class="sub-tab" data-sub="basic">基本の持ち物 (18)</button>
+          <button type="button" class="sub-tab" data-sub="docs">書類関係の持ち物 (5・黒ファイル確認)</button>
+        </div>
+
+        <div id="docs-banner" class="info-banner" style="display:none;">
+          作成：淀野コーチ（固定）／黒ファイルに入っているかのチェックは担当者が行います。
+        </div>
+
+        <div id="group-assignee-basic" class="group-assignee-bar">
+          <label for="input-assignee-basic">荷物の担当者（まとめ入力）：</label>
+          <input type="text" id="input-assignee-basic" data-group-assignee="basic" placeholder="基本の持ち物をまとめて担当する方のお名前">
+        </div>
+
+        <div id="group-assignee-docs" class="group-assignee-bar" style="display:none;">
+          <label for="input-assignee-docs">荷物の担当者（まとめ入力）：</label>
+          <input type="text" id="input-assignee-docs" data-group-assignee="docs" placeholder="黒ファイルを確認する方のお名前">
+        </div>
+
+        <div id="list-checklist" class="step-list"></div>
+      </section>
+    </div>
+
+    <!-- タブ2: LINE案内文 -->
+    <div id="panel-line" class="tab-panel">
+      <section class="card">
+        <div class="card-title"><span>📅 大会・基本情報（ヘッダーと自動連動）</span></div>
+        <div class="info-banner" style="margin-bottom:0;" id="line-meta-preview">
+          上部のヘッダーに入力した大会名・日付・会場名がそのまま反映されます。
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>⏰ 集合・出発</span></div>
+        <div class="meet-group">
+          <div class="meet-group-title">🏫 鈴谷小 集合組（配車組）</div>
+          <div class="grid-3">
+            <div class="field" style="margin-bottom:0;">
+              <label for="line-suzuya-place">集合場所</label>
+              <input type="text" id="line-suzuya-place" data-line="suzuyaPlace" placeholder="例：鈴谷小">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="line-suzuya-time">集合時間</label>
+              <input type="text" id="line-suzuya-time" data-line="suzuyaTime" placeholder="例：7:50">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="line-suzuya-depart">出発時間</label>
+              <input type="text" id="line-suzuya-depart" data-line="suzuyaDepart" placeholder="例：8:00">
+            </div>
+          </div>
+        </div>
+
+        <div class="meet-group direct">
+          <div class="meet-group-title">📍 現地 集合組（直行組）</div>
+          <div class="grid-2">
+            <div class="field" style="margin-bottom:0;">
+              <label for="line-direct-place">集合場所</label>
+              <input type="text" id="line-direct-place" data-line="directPlace" placeholder="例：会場入口付近">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="line-direct-time">集合時間</label>
+              <input type="text" id="line-direct-time" data-line="directTime" placeholder="例：8:15">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>🗓️ 試合スケジュール（1日目）</span></div>
+        <div id="line-sch-day1"></div>
+        <button type="button" id="btn-add-sch1" class="btn-add-row">＋ 行を追加</button>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>🗓️ 試合スケジュール（2日目）</span>
+          <span style="font-size:11px;font-weight:700;color:#64748b;">空欄OK</span>
+        </div>
+        <div id="line-sch-day2"></div>
+        <button type="button" id="btn-add-sch2" class="btn-add-row">＋ 行を追加</button>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>👕 服装・ユニフォーム</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="line-uni1">1日目 ユニフォーム</label>
+            <input type="text" id="line-uni1" data-line="uniform1" placeholder="なし/未定">
+          </div>
+          <div class="field">
+            <label for="line-uni2">2日目 ユニフォーム</label>
+            <input type="text" id="line-uni2" data-line="uniform2" placeholder="なし/未定">
+          </div>
+        </div>
+        <div class="field">
+          <label for="line-other-clothes">その他の服装</label>
+          <input type="text" id="line-other-clothes" data-line="otherClothes" placeholder="チームTとバスパンを着用、黄緑の靴下">
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="line-clothes-note">服装の注意事項</label>
+          <input type="text" id="line-clothes-note" data-line="clothesNote" placeholder="公式戦のためインナー不可">
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>🎒 持ち物リスト（1行1項目）</span></div>
+        <div class="field" style="margin-bottom:0;">
+          <textarea id="line-items" data-line="items" rows="11"></textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>📣 お願い・連絡事項</span></div>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="line-referee">審判担当（大会前の流れと連動）</label>
+            <input type="text" id="line-referee" data-sync-step="pf3" placeholder="例：淀野コーチ">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="line-bench-score">ベンチスコア担当（大会前の流れと連動）</label>
+            <input type="text" id="line-bench-score" data-sync-step="pf4" placeholder="例：石川（元）ママさん">
+          </div>
+        </div>
+        <div class="field">
+          <label for="line-requests">お願い事項</label>
+          <textarea id="line-requests" data-line="requests" rows="3"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="line-notes">その他の連絡事項</label>
+          <textarea id="line-notes" data-line="notes" rows="2" placeholder="例：配車は別添付参照"></textarea>
+        </div>
+      </section>
+
+      <div class="field">
+        <button type="button" id="btn-generate-line" class="btn-primary">✉️ LINE用の案内文を生成する</button>
+      </div>
+    </div>
+
+    <!-- タブ3: 配車表 -->
+    <div id="panel-car" class="tab-panel">
+      <div class="share-bar">
+        <button type="button" id="btn-share-car" class="btn-line-copy">📋 LINE用にコピー</button>
+        <button type="button" class="btn-print js-print-btn">🖨️ PDFで保存 / 印刷</button>
+      </div>
+
+      <div class="car-summary">
+        <div class="summary-box">
+          <div id="summary-suzuya" class="summary-num">0台</div>
+          <div class="summary-label">🏫 鈴谷小 集合組</div>
+        </div>
+        <div class="summary-box direct">
+          <div id="summary-direct" class="summary-num">0台</div>
+          <div class="summary-label">📍 会場 直行組</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-title"><span>🏫 鈴谷小 集合組</span></div>
+        <div id="car-list-suzuya"></div>
+        <button type="button" id="btn-add-suzuya" class="btn-blue">＋ 鈴谷小 集合組に車を追加</button>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>📍 会場 直行組</span></div>
+        <div id="car-list-direct"></div>
+        <button type="button" id="btn-add-direct" class="btn-amber">＋ 会場 直行組に車を追加</button>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- プレビューモーダル -->
+  <div id="share-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="share-modal-title">LINE貼り付け用プレビュー</span>
+        <button type="button" id="btn-close-modal" class="modal-close" aria-label="閉じる">×</button>
+      </div>
+      <textarea id="share-modal-text" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" id="btn-modal-copy" class="btn-line-copy">コピーする</button>
+        <button type="button" id="btn-modal-close" class="btn-secondary">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'minibasu_support_tool_v3';
+  var toastTimer = null;
+
+  function createDefaultState() {
+    return {
+      mainTab: 'prep',
+      subTab: 'basic',
+      tournamentType: 'cup', // cup | kodama | official
+      meta: {
+        name: '',
+        date1: '',
+        date2: '',
+        venue: ''
+      },
+      guideAssignees: {
+        drink: '',
+        tp: '',
+        gift: ''
+      },
+      groupAssignees: {
+        basic: '',
+        docs: ''
+      },
+      preFlow: [
+        {
+          id: 'pf1',
+          step: 'STEP 1',
+          name: '大会概要の受け取り・LINE発信',
+          hint: '決まったらすぐでOK／LINEノートに資料とまとめると見やすい。',
+          jumpTab: 'line',
+          jumpLabel: '💬 LINE案内文タブへ',
+          assignee: '',
+          checked: false
+        },
+        {
+          id: 'pf2',
+          step: 'STEP 2',
+          name: '配車の確認（LINEアンケート）',
+          hint: 'すぐ取り掛かってOK／乗り合わせと各自の場合あり。',
+          jumpTab: 'car',
+          jumpLabel: '🚗 配車表タブへ',
+          assignee: '',
+          checked: false
+        },
+        {
+          id: 'pf2_5',
+          step: 'STEP 3',
+          name: '荷物を積む車を決める',
+          hint: 'ボールケース・救急バッグ・T.O.セットなど、当日の荷物を誰の車に積むか決めます。',
+          assigneeLabel: '荷物を積む車：',
+          assigneePlaceholder: '例：〇〇さん車に積みます',
+          jumpTab: 'car',
+          jumpLabel: '🚗 配車表タブへ',
+          assignee: '',
+          checked: false
+        },
+        {
+          id: 'pf3',
+          step: 'STEP 4',
+          name: '審判の手配（必要な場合）',
+          hint: 'ここの担当者名はLINE案内文タブの審判担当へ自動連動します。',
+          candidates: ['淀野コーチ', '浪上さん', '犬木さん'],
+          assignee: '',
+          checked: false
+        },
+        {
+          id: 'pf4',
+          step: 'STEP 5',
+          name: 'ベンチスコア担当の事前確認',
+          hint: 'ここの担当者名はLINE案内文タブのベンチスコア担当へ自動連動します。※一部の人に負担が集中するため募集しています。',
+          candidates: ['石川（元）ママさん', '浪上ママさん', '堤ママさん', '鈴木ママさん', '酒井さん'],
+          recruitBadge: '他にもできる方募集中！',
+          assignee: '',
+          checked: false
+        }
+      ],
+      dayFlow: [
+        { id: 'df1', step: '1', name: '監督・コーチに飲み物（お弁当あれば）を渡す', hint: '', assignee: '', checked: false },
+        { id: 'df2', step: '2', name: 'ご挨拶（監督がやるパターン、保護者がやるパターン）', hint: '', assignee: '', checked: false },
+        { id: 'df3', step: '3', name: '団旗のセット', hint: '', assignee: '', checked: false },
+        { id: 'df3_5', step: '4', name: '子供たちの待機場所の準備', hint: '椅子や観客席のある体育館では不要な場合があります。小学校などの会場では、ブルーシートを敷くなどの準備が必要です。', assignee: '', checked: false },
+        { id: 'df4', step: '5', name: '【男子トイレ】ハンドソープ・お手拭き・ゴミ袋設置', badge: '小学校開催のみ', badgeClass: 'badge-blue', hint: '', assignee: '', checked: false },
+        { id: 'df5', step: '6', name: '【女子トイレ】ハンドソープ・お手拭き・ゴミ袋設置', badge: '小学校開催のみ', badgeClass: 'badge-blue', hint: '', assignee: '', checked: false },
+        { id: 'df6', step: '7', name: '指導者打ち合わせへの帯同・伝達', hint: '保護者不可のパターンもあるので要確認', assignee: '', checked: false },
+        { id: 'df7', step: '8', name: '登録作業', badge: '登録作業', badgeClass: 'badge-orange', hint: '貼り付けのスコアシートを貼りに行く／補足：スコアシートに両面テープを貼っておく', assignee: '', checked: false },
+        { id: 'df8', step: '9', name: 'アップの付き添い', hint: 'バスケ経験者パパさんが多め。時間を確認して子供達に伝達し連れていく', assignee: '', checked: false },
+        { id: 'df9', step: '10', name: '試合用の荷物をボールケースにまとめて持っていく', badge: '指導者説明の時に置き場所を教えてもらえる', badgeClass: 'badge-green', hint: 'ボールケース、試合球、救急バッグ、足拭きマット、TOセット、（冬）毛布', assignee: '', checked: false },
+        { id: 'df10', step: '11', name: 'チームプレートを貼る（スコアの時）', hint: '', assignee: '', checked: false },
+        { id: 'df11', step: '12', name: 'ベンチに入った時にスコアシートを交換する', hint: '', candidates: ['石川（元）ママさん', '浪上ママさん', '堤ママさん', '鈴木ママさん', '酒井さん'], recruitBadge: '他にもできる方募集中！', assignee: '', checked: false },
+        { id: 'df12', step: '13', name: '子供がTOの時、後ろに立つ人', hint: 'わかる方お願いします。石川さん、鈴木さん、橋本さん、堤さん、深田さんに入っていただくことが多いです。', assignee: '', checked: false }
+      ],
+      items: [
+        // 基本の持ち物 (18)
+        { id: 'b1', group: 'basic', name: 'ボールケース', checked: false },
+        { id: 'b2', group: 'basic', name: '試合球', checked: false },
+        { id: 'b3', group: 'basic', name: '救急バッグ赤', checked: false },
+        {
+          id: 'b4',
+          group: 'basic',
+          name: 'T.O.セット（黒ファイルに書類関係・チームプレート入り）',
+          hint: '中身：スコアボード ／ ミニ作戦版 ／ チームプレート（得点版用・TO用2枚） ／ ストップウォッチ ／ 筆記用具・ベンチ用（赤・黒ペン確認） ／ 筆記用具・TO用（赤・黒ペン・修正ペン・定規確認） ／ 除菌ウエットティッシュ',
+          checked: false
+        },
+        { id: 'b5', group: 'basic', name: '保冷バッグ・氷(夏)', checked: false },
+        { id: 'b6', group: 'basic', name: 'バケツ・消毒/嘔吐セット', checked: false },
+        { id: 'b7', group: 'basic', name: '足ふきマット', checked: false },
+        { id: 'b8', group: 'basic', name: '養生テープ', checked: false },
+        { id: 'b9', group: 'basic', name: '毛布', checked: false },
+        { id: 'b11', group: 'basic', name: '開催校へのお土産（トイレットペーパー２つ、ビニール袋で包む）', isTp: true, checked: false },
+        {
+          id: 'b12',
+          group: 'basic',
+          name: '手土産・差し入れ（※公式戦は不要）',
+          hint: '学校でやるような練習試合：飴等大袋のお菓子 ／ 新座カップなど：1,000円程度の菓子折り（彩果の宝石など） ／ 児玉カップ：菓子折り×3',
+          isGift: true,
+          checked: false
+        },
+        { id: 'b13', group: 'basic', name: '指導者用500ml（3本・お弁当必要であれば）', checked: false },
+        { id: 'b14', group: 'basic', name: '雑巾', checked: false },
+        { id: 'b15', group: 'basic', name: 'ゴミ袋', checked: false },
+        { id: 'b16', group: 'basic', name: 'ブルーシート', checked: false },
+        { id: 'b17', group: 'basic', name: 'うちわ', checked: false },
+        { id: 'b18', group: 'basic', name: 'プラカード（必要な際は持っていく／新座・桶川）', checked: false },
+        {
+          id: 'b19',
+          group: 'basic',
+          name: 'ビデオカメラ（酒井さんのもの。貸出可能・要依頼／撮影者も決める）',
+          hint: '※酒井さんのご負担軽減のため、別のアプリ等も検討中です。おすすめがあればぜひ教えてください！',
+          checked: false
+        },
+
+        // 書類関係の持ち物 (5)
+        { id: 'd1', group: 'docs', name: '以下全部黒ファイルに入っているか', creatorFixed: '淀野コーチ', checked: false },
+        { id: 'd2', group: 'docs', name: 'ベンチ用スコアシート', creatorFixed: '淀野コーチ', checked: false },
+        { id: 'd3', group: 'docs', name: 'JBAメンバー表', creatorFixed: '淀野コーチ', checked: false },
+        { id: 'd4', group: 'docs', name: '選手シート', creatorFixed: '淀野コーチ', checked: false },
+        { id: 'd5', group: 'docs', name: '対戦表', creatorFixed: '淀野コーチ', checked: false }
+      ],
+      line: {
+        suzuyaPlace: '鈴谷小',
+        suzuyaTime: '6:30',
+        suzuyaDepart: '6:40',
+        directPlace: '',
+        directTime: '',
+        schedule1: [
+          { id: 's1_1', time: '6:30', text: '鈴谷小集合（配車組）' },
+          { id: 's1_2', time: '6:40', text: '出発' },
+          { id: 's1_3', time: '8:15', text: '会場着' },
+          { id: 's1_4', time: '8:30', text: '指導者打ち合わせ' },
+          { id: 's1_5', time: '9:00', text: '開会式' }
+        ],
+        schedule2: [],
+        uniform1: 'なし/未定',
+        uniform2: 'なし/未定',
+        otherClothes: 'チームTとバスパンを着用、黄緑の靴下',
+        clothesNote: '公式戦のためインナー不可',
+        items: [
+          'ユニフォーム（通常 or U10）',
+          'ボール',
+          'バッシュ',
+          'マイバッグ（水筒・タオル・アイシングを入れる）',
+          '昼食',
+          '軽食（ゼリー飲料やバナナなど）',
+          '帰りの着替え',
+          '追加の飲み物',
+          'ゴミ袋（自分のごみは持ち帰る）',
+          '下足入れ（自己管理）',
+          '酔い止め・エチケット袋（必要な方）'
+        ].join('\n'),
+        requests: '会場駐車場利用の方は、チームプレートを外から見える位置に必ず置いて下さい。',
+        notes: '',
+        sender: ''
+      },
+      car: {
+        suzuya: [{ id: 'sz1', driver: '', carInfo: '', memo: '', isLuggage: false }],
+        direct: [{ id: 'dr1', driver: '', carInfo: '', memo: '', isLuggage: false }]
+      }
+    };
+  }
+
+  function mergeById(defaults, saved) {
+    if (!Array.isArray(saved)) return defaults;
+    var map = {};
+    for (var i = 0; i < saved.length; i++) {
+      if (saved[i] && saved[i].id) map[saved[i].id] = saved[i];
+    }
+    return defaults.map(function (def) {
+      var found = map[def.id];
+      if (!found) return def;
+      var next = Object.assign({}, def, { checked: Boolean(found.checked) });
+      if (typeof def.assignee === 'string' && typeof found.assignee === 'string') {
+        next.assignee = found.assignee;
+      }
+      return next;
+    });
+  }
+
+  function loadState() {
+    var def = createDefaultState();
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return def;
+      var saved = JSON.parse(raw);
+      if (!saved || typeof saved !== 'object') return def;
+
+      if (saved.mainTab === 'prep' || saved.mainTab === 'line' || saved.mainTab === 'car') {
+        def.mainTab = saved.mainTab;
+      }
+      if (saved.subTab === 'basic' || saved.subTab === 'docs') {
+        def.subTab = saved.subTab;
+      }
+      if (saved.tournamentType === 'cup' || saved.tournamentType === 'kodama' || saved.tournamentType === 'official') {
+        def.tournamentType = saved.tournamentType;
+      }
+      if (saved.meta && typeof saved.meta === 'object') {
+        def.meta = Object.assign(def.meta, saved.meta);
+      }
+      if (saved.guideAssignees && typeof saved.guideAssignees === 'object') {
+        def.guideAssignees = Object.assign(def.guideAssignees, saved.guideAssignees);
+      }
+      if (saved.groupAssignees && typeof saved.groupAssignees === 'object') {
+        def.groupAssignees = Object.assign(def.groupAssignees, saved.groupAssignees);
+      }
+      def.preFlow = mergeById(def.preFlow, saved.preFlow);
+      def.dayFlow = mergeById(def.dayFlow, saved.dayFlow);
+      def.items = mergeById(def.items, saved.items);
+
+      if (saved.line && typeof saved.line === 'object') {
+        def.line = Object.assign(def.line, saved.line);
+        if (!Array.isArray(def.line.schedule1)) def.line.schedule1 = createDefaultState().line.schedule1;
+        if (!Array.isArray(def.line.schedule2)) def.line.schedule2 = [];
+      }
+      if (saved.car && typeof saved.car === 'object') {
+        if (Array.isArray(saved.car.suzuya)) def.car.suzuya = saved.car.suzuya;
+        if (Array.isArray(saved.car.direct)) def.car.direct = saved.car.direct;
+      }
+      return def;
+    } catch (e) {
+      return def;
+    }
+  }
+
+  var state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // 保存失敗時は処理継続
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('show');
+    }, 2200);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast('コピーしました！');
+      }).catch(function () {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(ok ? 'コピーしました！' : '手動で選択してコピーしてください');
+    } catch (e) {
+      showToast('手動で選択してコピーしてください');
+    }
+  }
+
+  function openModal(title, text) {
+    document.getElementById('share-modal-title').textContent = title;
+    document.getElementById('share-modal-text').value = text;
+    document.getElementById('share-modal').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('share-modal').classList.remove('show');
+  }
+
+  function findItem(scope, id) {
+    var list = state[scope];
+    if (!Array.isArray(list)) return null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function updateLineMetaPreview() {
+    var box = document.getElementById('line-meta-preview');
+    if (!box) return;
+    var name = state.meta.name ? state.meta.name.trim() : '（未入力）';
+    var d1 = state.meta.date1 ? state.meta.date1.trim() : '（未入力）';
+    var d2 = state.meta.date2 && state.meta.date2.trim() ? ' ／ ' + state.meta.date2.trim() : '';
+    var venue = state.meta.venue ? state.meta.venue.trim() : '（未入力）';
+    box.textContent = '大会名：' + name + '　日程：' + d1 + d2 + '　会場：' + venue;
+  }
+
+  function renderTabs() {
+    var tabs = document.querySelectorAll('.main-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab') === state.mainTab);
+    }
+    var ids = ['prep', 'line', 'car'];
+    for (var j = 0; j < ids.length; j++) {
+      var p = document.getElementById('panel-' + ids[j]);
+      if (p) p.classList.toggle('active', ids[j] === state.mainTab);
+    }
+  }
+
+  function renderTournamentType() {
+    var btns = document.querySelectorAll('.type-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-type') === state.tournamentType);
+    }
+
+    document.getElementById('guide-assignee-drink').value = state.guideAssignees.drink || '';
+    document.getElementById('guide-assignee-tp').value = state.guideAssignees.tp || '';
+    document.getElementById('guide-assignee-gift').value = state.guideAssignees.gift || '';
+
+    var card = document.getElementById('guide-gift-card');
+    var badge = document.getElementById('guide-gift-badge');
+    var desc = document.getElementById('guide-gift-desc');
+    var tpCard = document.getElementById('guide-tp-card');
+    var tpBadge = document.getElementById('guide-tp-badge');
+    var tpDesc = document.getElementById('guide-tp-desc');
+    var kodamaNote = document.getElementById('kodama-extra-note');
+
+    if (kodamaNote) {
+      kodamaNote.style.display = state.tournamentType === 'kodama' ? 'block' : 'none';
+    }
+
+    if (state.tournamentType === 'kodama') {
+      tpCard.className = 'guide-card muted';
+      tpBadge.className = 'badge badge-gray';
+      tpBadge.textContent = '児玉カップ';
+      tpDesc.textContent = '不要';
+
+      card.className = 'guide-card highlight';
+      badge.className = 'badge badge-orange';
+      badge.textContent = '児玉カップ';
+      desc.textContent = '菓子折り×3（彩果の宝石など千円前後）';
+    } else if (state.tournamentType === 'official') {
+      tpCard.className = 'guide-card muted';
+      tpBadge.className = 'badge badge-gray';
+      tpBadge.textContent = '公式戦';
+      tpDesc.textContent = '不要';
+
+      card.className = 'guide-card muted';
+      badge.className = 'badge badge-gray';
+      badge.textContent = '公式戦';
+      desc.textContent = '不要';
+    } else {
+      tpCard.className = 'guide-card';
+      tpBadge.className = 'badge badge-blue';
+      tpBadge.textContent = '通常カップ戦';
+      tpDesc.textContent = '開催校へのお土産（トイレットペーパー２つ、ビニール袋で包む）';
+
+      card.className = 'guide-card highlight';
+      badge.className = 'badge badge-orange';
+      badge.textContent = '通常カップ戦';
+      desc.textContent = '学校でやるような練習試合は飴等大袋のお菓子／新座カップなどは1,000円程度の菓子折り（彩果の宝石など）';
+    }
+  }
+
+  function buildFlowHtml(scope, list) {
+    return list.map(function (item) {
+      var badgeHtml = item.badge
+        ? '<span class="badge ' + escapeHtml(item.badgeClass || 'badge-blue') + '">' + escapeHtml(item.badge) + '</span>'
+        : '';
+
+      var candHtml = '';
+      if ((Array.isArray(item.candidates) && item.candidates.length > 0) || item.recruitBadge) {
+        var tags = '';
+        if (Array.isArray(item.candidates)) {
+          tags += item.candidates.map(function (c) {
+            return '<span class="badge badge-amber">' + escapeHtml(c) + '</span>';
+          }).join('');
+        }
+        if (item.recruitBadge) {
+          tags += '<span class="badge badge-recruit">' + escapeHtml(item.recruitBadge) + '</span>';
+        }
+        candHtml = '<div class="candidate-wrap">'
+          + '<span style="font-size:11px;font-weight:700;color:#475569;">候補メモ：</span>'
+          + tags
+          + '</div>';
+      }
+
+      var jumpHtml = item.jumpTab
+        ? '<button type="button" class="btn-jump" data-jump="' + escapeHtml(item.jumpTab) + '">' + escapeHtml(item.jumpLabel) + '</button>'
+        : '';
+
+      return ''
+        + '<div class="step-item' + (item.checked ? ' done' : '') + '">'
+        + '  <input type="checkbox" data-scope="' + scope + '" data-id="' + escapeHtml(item.id) + '"' + (item.checked ? ' checked' : '') + '>'
+        + '  <div class="step-body">'
+        + '    <div class="step-top">'
+        + '      <span class="step-num">' + escapeHtml(item.step) + '</span>'
+        + '      <span class="step-title">' + escapeHtml(item.name) + '</span>'
+        +        badgeHtml
+        + '    </div>'
+        + (item.hint ? '<p class="step-hint">' + escapeHtml(item.hint) + '</p>' : '')
+        + candHtml
+        + '    <div class="step-footer">'
+        + '      <div class="assignee-inline">'
+        + '        <span>' + escapeHtml(item.assigneeLabel || '担当：') + '</span>'
+        + '        <input type="text" data-scope="' + scope + '" data-id="' + escapeHtml(item.id) + '" value="' + escapeHtml(item.assignee) + '" placeholder="' + escapeHtml(item.assigneePlaceholder || '名前を入力') + '">'
+        + '      </div>'
+        +        jumpHtml
+        + '    </div>'
+        + '  </div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderFlows() {
+    document.getElementById('list-pre-flow').innerHTML = buildFlowHtml('preFlow', state.preFlow);
+    document.getElementById('list-day-flow').innerHTML = buildFlowHtml('dayFlow', state.dayFlow);
+  }
+
+  function syncDutyToLineInputs() {
+    var pf3 = findItem('preFlow', 'pf3');
+    var pf4 = findItem('preFlow', 'pf4');
+    var refInput = document.getElementById('line-referee');
+    var benchInput = document.getElementById('line-bench-score');
+    if (refInput && document.activeElement !== refInput) {
+      refInput.value = pf3 ? (pf3.assignee || '') : '';
+    }
+    if (benchInput && document.activeElement !== benchInput) {
+      benchInput.value = pf4 ? (pf4.assignee || '') : '';
+    }
+  }
+
+  function renderChecklist() {
+    var subBtns = document.querySelectorAll('.sub-tab');
+    for (var i = 0; i < subBtns.length; i++) {
+      subBtns[i].classList.toggle('active', subBtns[i].getAttribute('data-sub') === state.subTab);
+    }
+    var isDocs = state.subTab === 'docs';
+    document.getElementById('docs-banner').style.display = isDocs ? 'block' : 'none';
+    document.getElementById('group-assignee-basic').style.display = isDocs ? 'none' : 'flex';
+    document.getElementById('group-assignee-docs').style.display = isDocs ? 'flex' : 'none';
+    document.getElementById('input-assignee-basic').value = state.groupAssignees.basic || '';
+    document.getElementById('input-assignee-docs').value = state.groupAssignees.docs || '';
+
+    var filtered = state.items.filter(function (item) {
+      return item.group === state.subTab;
+    });
+
+    document.getElementById('list-checklist').innerHTML = filtered.map(function (item) {
+      var tpBadge = '';
+      if (item.isTp) {
+        if (state.tournamentType === 'kodama' || state.tournamentType === 'official') {
+          tpBadge = '<span class="badge badge-gray">不要</span>';
+        }
+      }
+      var giftBadge = '';
+      if (item.isGift) {
+        if (state.tournamentType === 'official') {
+          giftBadge = '<span class="badge badge-gray">不要</span>';
+        } else if (state.tournamentType === 'kodama') {
+          giftBadge = '<span class="badge badge-orange">複数</span>';
+        } else {
+          giftBadge = '<span class="badge badge-orange">1つ</span>';
+        }
+      }
+      var lockBadge = item.creatorFixed
+        ? '<span class="badge badge-lock">🔒作成：' + escapeHtml(item.creatorFixed) + '</span>'
+        : '';
+
+      return ''
+        + '<div class="step-item compact' + (item.checked ? ' done' : '') + '">'
+        + '  <input type="checkbox" data-scope="items" data-id="' + escapeHtml(item.id) + '"' + (item.checked ? ' checked' : '') + '>'
+        + '  <div class="step-body">'
+        + '    <div class="step-top">'
+        + '      <span class="step-title">' + escapeHtml(item.name) + '</span>'
+        +        tpBadge
+        +        giftBadge
+        +        lockBadge
+        + '    </div>'
+        + (item.hint ? '<p class="step-hint">' + escapeHtml(item.hint) + '</p>' : '')
+        + '  </div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function buildScheduleHtml(dayKey, rows) {
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return '<div class="empty-msg">スケジュール行はありません。「＋ 行を追加」から入力できます。</div>';
+    }
+    return rows.map(function (row) {
+      return ''
+        + '<div class="schedule-row">'
+        + '  <input type="text" class="sch-time" data-sch-day="' + dayKey + '" data-sch-id="' + escapeHtml(row.id) + '" data-sch-field="time" value="' + escapeHtml(row.time) + '" placeholder="時刻">'
+        + '  <input type="text" class="sch-text" data-sch-day="' + dayKey + '" data-sch-id="' + escapeHtml(row.id) + '" data-sch-field="text" value="' + escapeHtml(row.text) + '" placeholder="内容（例：チーム鈴谷 vs 〇〇）">'
+        + '  <button type="button" class="btn-del-icon" data-sch-del="' + dayKey + '" data-sch-id="' + escapeHtml(row.id) + '" aria-label="削除">×</button>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderSchedules() {
+    document.getElementById('line-sch-day1').innerHTML = buildScheduleHtml('schedule1', state.line.schedule1);
+    document.getElementById('line-sch-day2').innerHTML = buildScheduleHtml('schedule2', state.line.schedule2);
+  }
+
+  function renderMetaAndLine() {
+    document.getElementById('meta-name').value = state.meta.name || '';
+    document.getElementById('meta-venue').value = state.meta.venue || '';
+    document.getElementById('meta-date1').value = state.meta.date1 || '';
+    document.getElementById('meta-date2').value = state.meta.date2 || '';
+    updateLineMetaPreview();
+
+    document.getElementById('line-suzuya-place').value = state.line.suzuyaPlace || '';
+    document.getElementById('line-suzuya-time').value = state.line.suzuyaTime || '';
+    document.getElementById('line-suzuya-depart').value = state.line.suzuyaDepart || '';
+    document.getElementById('line-direct-place').value = state.line.directPlace || '';
+    document.getElementById('line-direct-time').value = state.line.directTime || '';
+    document.getElementById('line-uni1').value = state.line.uniform1 || '';
+    document.getElementById('line-uni2').value = state.line.uniform2 || '';
+    document.getElementById('line-other-clothes').value = state.line.otherClothes || '';
+    document.getElementById('line-clothes-note').value = state.line.clothesNote || '';
+    document.getElementById('line-items').value = state.line.items || '';
+    document.getElementById('line-requests').value = state.line.requests || '';
+    document.getElementById('line-notes').value = state.line.notes || '';
+    syncDutyToLineInputs();
+    renderSchedules();
+  }
+
+  function buildCarHtml(group, list) {
+    var isDirect = group === 'direct';
+    if (!Array.isArray(list) || list.length === 0) {
+      return '<div class="empty-msg">登録された車はありません。</div>';
+    }
+    return list.map(function (c, idx) {
+      var luggageBadge = c.isLuggage
+        ? ' <span class="badge badge-orange">🧳 荷物車</span>'
+        : '';
+      return ''
+        + '<div class="car-card' + (isDirect ? ' direct' : '') + '">'
+        + '  <div class="car-card-head">'
+        + '    <span class="car-card-title">' + (idx + 1) + '台目' + luggageBadge + '</span>'
+        + '    <button type="button" class="btn-del" data-car-del="' + group + '" data-car-id="' + escapeHtml(c.id) + '">削除</button>'
+        + '  </div>'
+        + '  <div class="grid-2">'
+        + '    <div class="field">'
+        + '      <label>運転者名（〇〇号）</label>'
+        + '      <input type="text" data-car-group="' + group + '" data-car-id="' + escapeHtml(c.id) + '" data-car-field="driver" value="' + escapeHtml(c.driver) + '" placeholder="例：酒井号　淀野号">'
+        + '    </div>'
+        + '    <div class="field">'
+        + '      <label>乗車人数（車に何人乗っているか）</label>'
+        + '      <input type="text" data-car-group="' + group + '" data-car-id="' + escapeHtml(c.id) + '" data-car-field="carInfo" value="' + escapeHtml(c.carInfo) + '" placeholder="例：5人（運転手含む）">'
+        + '    </div>'
+        + '  </div>'
+        + '  <div class="field" style="margin-bottom:8px;">'
+        + '    <label>同乗者・メモ</label>'
+        + '    <input type="text" data-car-group="' + group + '" data-car-id="' + escapeHtml(c.id) + '" data-car-field="memo" value="' + escapeHtml(c.memo) + '" placeholder="例：ようた、けいご、かんとく">'
+        + '  </div>'
+        + '  <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--navy);cursor:pointer;">'
+        + '    <input type="checkbox" data-car-luggage="' + group + '" data-car-id="' + escapeHtml(c.id) + '"' + (c.isLuggage ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:var(--orange);">'
+        + '    <span>🧳 荷物車にする</span>'
+        + '  </label>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderCars() {
+    document.getElementById('summary-suzuya').textContent = state.car.suzuya.length + '台';
+    document.getElementById('summary-direct').textContent = state.car.direct.length + '台';
+    document.getElementById('car-list-suzuya').innerHTML = buildCarHtml('suzuya', state.car.suzuya);
+    document.getElementById('car-list-direct').innerHTML = buildCarHtml('direct', state.car.direct);
+  }
+
+  // LINE用テキスト生成
+  function buildDutyText() {
+    var m = state.meta;
+    var typeText = state.tournamentType === 'kodama' ? '児玉カップ' : (state.tournamentType === 'official' ? '公式戦' : '通常カップ戦');
+    var tpText = (state.tournamentType === 'kodama' || state.tournamentType === 'official')
+      ? '不要'
+      : '2つ・ビニール袋で包む／担当：' + (state.guideAssignees.tp || '未定');
+    var giftText = state.tournamentType === 'official'
+      ? '不要'
+      : (state.tournamentType === 'kodama' ? '複数・担当：' : '1つ・担当：') + (state.guideAssignees.gift || '未定');
+
+    var out = [
+      '【遠征準備・担当表】',
+      '大会名：' + (m.name || '未入力'),
+      '日程：' + (m.date1 || '未入力') + (m.date2 && m.date2.trim() ? ' ／ ' + m.date2.trim() : ''),
+      '会場：' + (m.venue || '未入力'),
+      '大会タイプ：' + typeText,
+      '',
+      '■ 買い出し・差し入れ',
+      '・指導者用のお茶・お弁当（担当：' + (state.guideAssignees.drink || '未定') + '）',
+      '・開催校へのお土産／トイレットペーパー（' + tpText + '）',
+      '・差し入れ（' + giftText + '）',
+      '',
+      '■ 大会前の流れ'
+    ];
+    state.preFlow.forEach(function (s) {
+      var label = s.assigneeLabel || '担当：';
+      out.push((s.checked ? '✅ ' : '・') + s.step + ' ' + s.name + '（' + label + (s.assignee || '未定') + '）');
+    });
+    out.push('');
+    out.push('■ 大会当日の流れ');
+    state.dayFlow.forEach(function (s) {
+      out.push((s.checked ? '✅ ' : '・') + s.step + '. ' + s.name + '（担当：' + (s.assignee || '未定') + '）');
+    });
+    out.push('');
+    out.push('■ 基本の持ち物（荷物の担当者：' + (state.groupAssignees.basic || '未定') + '）');
+    state.items.forEach(function (it) {
+      if (it.group === 'basic') out.push((it.checked ? '✅ ' : '・') + it.name);
+    });
+    out.push('');
+    out.push('■ 書類関係の持ち物（作成：淀野コーチ固定／荷物の担当者：' + (state.groupAssignees.docs || '未定') + '）');
+    state.items.forEach(function (it) {
+      if (it.group === 'docs') out.push((it.checked ? '✅ ' : '・') + it.name);
+    });
+    out.push('');
+    out.push('ご確認よろしくお願いいたします！');
+    return out.join('\n');
+  }
+
+  function buildLineGuideText() {
+    var m = state.meta;
+    var l = state.line;
+    var pf3 = findItem('preFlow', 'pf3');
+    var pf4 = findItem('preFlow', 'pf4');
+    var refName = pf3 && pf3.assignee ? pf3.assignee.trim() : '';
+    var benchName = pf4 && pf4.assignee ? pf4.assignee.trim() : '';
+
+    var out = [
+      'お疲れ様です！',
+      '🏀【' + (m.name || '大会名未入力') + '】のご案内です。',
+      '',
+      '📅 日程',
+      '・1日目：' + (m.date1 || '未入力')
+    ];
+    if (m.date2 && m.date2.trim()) out.push('・2日目：' + m.date2.trim());
+    out.push('📍 会場：' + (m.venue || '未入力'));
+    out.push('');
+    out.push('⏰ 集合・出発');
+    var sp = [];
+    if (l.suzuyaPlace && l.suzuyaPlace.trim()) sp.push(l.suzuyaPlace.trim());
+    if (l.suzuyaTime && l.suzuyaTime.trim()) sp.push('集合 ' + l.suzuyaTime.trim());
+    if (l.suzuyaDepart && l.suzuyaDepart.trim()) sp.push('出発 ' + l.suzuyaDepart.trim());
+    if (sp.length) out.push('🏫 鈴谷小 集合組（配車組）：' + sp.join(' ／ '));
+
+    var dp = [];
+    if (l.directPlace && l.directPlace.trim()) dp.push(l.directPlace.trim());
+    if (l.directTime && l.directTime.trim()) dp.push('集合 ' + l.directTime.trim());
+    if (dp.length) out.push('📍 現地 集合組（直行組）：' + dp.join(' ／ '));
+
+    if (refName || benchName) {
+      out.push('');
+      out.push('【当日のお願い・担当】');
+      if (refName) out.push('・審判担当：' + refName);
+      if (benchName) out.push('・ベンチスコア担当：' + benchName);
+    }
+
+    var s1 = (l.schedule1 || []).filter(function (r) { return (r.time && r.time.trim()) || (r.text && r.text.trim()); });
+    if (s1.length) {
+      out.push('');
+      out.push('🗓 試合スケジュール（1日目）');
+      s1.forEach(function (r) { out.push((r.time ? r.time.trim() + ' ' : '') + (r.text ? r.text.trim() : '')); });
+    }
+
+    var s2 = (l.schedule2 || []).filter(function (r) { return (r.time && r.time.trim()) || (r.text && r.text.trim()); });
+    if (s2.length) {
+      out.push('');
+      out.push('🗓 試合スケジュール（2日目）');
+      s2.forEach(function (r) { out.push((r.time ? r.time.trim() + ' ' : '') + (r.text ? r.text.trim() : '')); });
+    }
+
+    out.push('');
+    out.push('👕 服装・ユニフォーム');
+    if (l.uniform1 && l.uniform1.trim()) out.push('・1日目：' + l.uniform1.trim());
+    if (l.uniform2 && l.uniform2.trim()) out.push('・2日目：' + l.uniform2.trim());
+    if (l.otherClothes && l.otherClothes.trim()) out.push('・その他：' + l.otherClothes.trim());
+    if (l.clothesNote && l.clothesNote.trim()) out.push('※' + l.clothesNote.trim());
+
+    var itemLines = (l.items || '').split(/\r?\n/).map(function (v) { return v.trim(); }).filter(Boolean);
+    if (itemLines.length) {
+      out.push('');
+      out.push('🎒 持ち物');
+      itemLines.forEach(function (it) { out.push('・' + it); });
+    }
+
+    var reqLines = (l.requests || '').split(/\r?\n/).map(function (v) { return v.trim(); }).filter(Boolean);
+    if (reqLines.length || (l.notes && l.notes.trim())) {
+      out.push('');
+      out.push('📣 お願い・連絡事項');
+      reqLines.forEach(function (rq) { out.push('・' + rq); });
+      if (l.notes && l.notes.trim()) out.push(l.notes.trim());
+    }
+
+    out.push('');
+    out.push('よろしくお願いいたします！');
+    if (l.sender && l.sender.trim()) out.push('（送信：' + l.sender.trim() + '）');
+    return out.join('\n');
+  }
+
+  function buildCarText() {
+    var m = state.meta;
+    var out = [
+      '【配車表まとめ】',
+      '大会名：' + (m.name || '未入力'),
+      '日程：' + (m.date1 || '未入力') + (m.date2 && m.date2.trim() ? ' ／ ' + m.date2.trim() : ''),
+      '会場：' + (m.venue || '未入力'),
+      '',
+      '■ 鈴谷小 集合組（' + state.car.suzuya.length + '台）'
+    ];
+    if (state.car.suzuya.length === 0) {
+      out.push('（登録なし）');
+    } else {
+      state.car.suzuya.forEach(function (c, i) {
+        var lug = c.isLuggage ? ' 🧳【荷物車】' : '';
+        out.push((i + 1) + '台目：' + (c.driver || '未入力') + lug + '（乗車人数：' + (c.carInfo || '未入力') + '）');
+        if (c.memo && c.memo.trim()) out.push('　同乗者・メモ：' + c.memo.trim());
+      });
+    }
+    out.push('');
+    out.push('■ 会場 直行組（' + state.car.direct.length + '台）');
+    if (state.car.direct.length === 0) {
+      out.push('（登録なし）');
+    } else {
+      state.car.direct.forEach(function (c, i) {
+        var lug = c.isLuggage ? ' 🧳【荷物車】' : '';
+        out.push((i + 1) + '台目：' + (c.driver || '未入力') + lug + '（乗車人数：' + (c.carInfo || '未入力') + '）');
+        if (c.memo && c.memo.trim()) out.push('　同乗者・メモ：' + c.memo.trim());
+      });
+    }
+    out.push('');
+    out.push('■ 会場 直行組（' + state.car.direct.length + '台）');
+    if (state.car.direct.length === 0) {
+      out.push('（登録なし）');
+    } else {
+      state.car.direct.forEach(function (c, i) {
+        out.push((i + 1) + '台目：' + (c.driver || '未入力') + '（乗車人数：' + (c.carInfo || '未入力') + '）');
+        if (c.memo && c.memo.trim()) out.push('　同乗者・メモ：' + c.memo.trim());
+      });
+    }
+    out.push('');
+    out.push('よろしくお願いいたします！');
+    return out.join('\n');
+  }
+
+  function bindEvents() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+
+      var typeBtn = t.closest('.type-btn');
+      if (typeBtn) {
+        state.tournamentType = typeBtn.getAttribute('data-type');
+        saveState();
+        renderTournamentType();
+        renderChecklist();
+        return;
+      }
+
+      var tabBtn = t.closest('.main-tab');
+      if (tabBtn) {
+        state.mainTab = tabBtn.getAttribute('data-tab');
+        saveState();
+        renderTabs();
+        if (state.mainTab === 'line') {
+          updateLineMetaPreview();
+          syncDutyToLineInputs();
+        }
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      var jumpBtn = t.closest('.btn-jump');
+      if (jumpBtn) {
+        state.mainTab = jumpBtn.getAttribute('data-jump');
+        saveState();
+        renderTabs();
+        if (state.mainTab === 'line') {
+          updateLineMetaPreview();
+          syncDutyToLineInputs();
+        }
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      var subBtn = t.closest('.sub-tab');
+      if (subBtn) {
+        state.subTab = subBtn.getAttribute('data-sub');
+        saveState();
+        renderChecklist();
+        return;
+      }
+
+      if (t.closest('.js-print-btn')) {
+        window.print();
+        return;
+      }
+
+      if (t.id === 'btn-share-duty') {
+        openModal('担当表（LINE貼り付け用）', buildDutyText());
+        return;
+      }
+
+      if (t.id === 'btn-generate-line') {
+        openModal('LINE案内文プレビュー', buildLineGuideText());
+        return;
+      }
+
+      if (t.id === 'btn-share-car') {
+        openModal('配車表（LINE貼り付け用）', buildCarText());
+        return;
+      }
+
+      if (t.id === 'btn-close-modal' || t.id === 'btn-modal-close' || t.id === 'share-modal') {
+        closeModal();
+        return;
+      }
+
+      if (t.id === 'btn-modal-copy') {
+        copyText(document.getElementById('share-modal-text').value);
+        return;
+      }
+
+      if (t.id === 'btn-add-sch1') {
+        state.line.schedule1.push({ id: 's1_' + Date.now(), time: '', text: '' });
+        saveState();
+        renderSchedules();
+        return;
+      }
+
+      if (t.id === 'btn-add-sch2') {
+        state.line.schedule2.push({ id: 's2_' + Date.now(), time: '', text: '' });
+        saveState();
+        renderSchedules();
+        return;
+      }
+
+      var schDel = t.closest('[data-sch-del]');
+      if (schDel) {
+        var dk = schDel.getAttribute('data-sch-del');
+        var sid = schDel.getAttribute('data-sch-id');
+        state.line[dk] = state.line[dk].filter(function (r) { return r.id !== sid; });
+        saveState();
+        renderSchedules();
+        return;
+      }
+
+      if (t.id === 'btn-add-suzuya') {
+        state.car.suzuya.push({ id: 'sz_' + Date.now(), driver: '', carInfo: '', memo: '', isLuggage: false });
+        saveState();
+        renderCars();
+        return;
+      }
+
+      if (t.id === 'btn-add-direct') {
+        state.car.direct.push({ id: 'dr_' + Date.now(), driver: '', carInfo: '', memo: '', isLuggage: false });
+        saveState();
+        renderCars();
+        return;
+      }
+
+      if (t.id === 'btn-add-direct') {
+        state.car.direct.push({ id: 'dr_' + Date.now(), driver: '', carInfo: '', memo: '' });
+        saveState();
+        renderCars();
+        return;
+      }
+
+      var carDel = t.closest('[data-car-del]');
+      if (carDel) {
+        var cg = carDel.getAttribute('data-car-del');
+        var cid = carDel.getAttribute('data-car-id');
+        state.car[cg] = state.car[cg].filter(function (c) { return c.id !== cid; });
+        saveState();
+        renderCars();
+        return;
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.type === 'checkbox' && t.hasAttribute('data-scope')) {
+        var item = findItem(t.getAttribute('data-scope'), t.getAttribute('data-id'));
+        if (!item) return;
+        item.checked = t.checked;
+        saveState();
+        renderFlows();
+        renderChecklist();
+        return;
+      }
+      if (t.type === 'checkbox' && t.hasAttribute('data-car-luggage')) {
+        var lg = t.getAttribute('data-car-luggage');
+        var lid = t.getAttribute('data-car-id');
+        var llist = state.car[lg];
+        if (!Array.isArray(llist)) return;
+        for (var k = 0; k < llist.length; k++) {
+          if (llist[k].id === lid) {
+            llist[k].isLuggage = t.checked;
+            saveState();
+            renderCars();
+            break;
+          }
+        }
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    bindEvents();
+    renderMetaAndLine();
+    renderTournamentType();
+    renderTabs();
+    renderFlows();
+    renderChecklist();
+    renderCars();
+  });
+})();
+</script>
+</body>
+</html>
